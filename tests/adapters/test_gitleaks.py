@@ -224,3 +224,73 @@ def test_a_venv_folder_above_the_scan_root_does_not_hide_the_scan(tmp_path: Path
     assert patterns
     assert not any(re.search(p, f"{out}/src/pkg/app.py") for p in patterns)
     assert any(re.search(p, f"{out}/src/.venv/a.py") for p in patterns)
+
+
+def test_skips_cargo_target_and_other_build_folders(tmp_path: Path) -> None:
+    repo = tmp_path / "cargo_repo"
+    (repo / "target" / "debug").mkdir(parents=True)
+    (repo / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
+    (repo / "target" / "debug" / "leaked.txt").write_text("AKIAIOSFODNN7EXAMPLE\n", encoding="utf-8")
+    (repo / "src").mkdir()
+    (repo / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+
+    out = tmp_path / "out"
+    out.mkdir()
+    tool = ToolInfo("gitleaks", Path("/bin/gitleaks"), "8.30.1", False)
+    args = GitleaksAdapter().command(tool, repo, out)
+    text = Path(args[args.index("--config") + 1]).read_text(encoding="utf-8")
+    patterns = [m.group(1) for m in re.finditer(r"'''(.*?)'''", text, re.DOTALL)]
+    root = f"{out}/src/"
+
+    def skipped(rel: str) -> bool:
+        return any(re.search(p, root + rel) for p in patterns)
+
+    assert skipped("target/debug/leaked.txt")
+    assert skipped("dist/bundle.js")
+    assert skipped(".next/static/app.js")
+    assert skipped(".gradle/caches/a.jar")
+    assert not skipped("src/main.rs")
+
+
+def test_target_and_build_without_marker_are_still_scanned(tmp_path: Path) -> None:
+    repo = tmp_path / "plain_repo"
+    (repo / "target").mkdir(parents=True)
+    (repo / "build").mkdir(parents=True)
+    (repo / "target" / "config.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "build" / "deploy.py").write_text("y = 2\n", encoding="utf-8")
+
+    out = tmp_path / "out"
+    out.mkdir()
+    tool = ToolInfo("gitleaks", Path("/bin/gitleaks"), "8.30.1", False)
+    args = GitleaksAdapter().command(tool, repo, out)
+    text = Path(args[args.index("--config") + 1]).read_text(encoding="utf-8")
+    patterns = [m.group(1) for m in re.finditer(r"'''(.*?)'''", text, re.DOTALL)]
+    root = f"{out}/src/"
+
+    def skipped(rel: str) -> bool:
+        return any(re.search(p, root + rel) for p in patterns)
+
+    assert not skipped("target/config.py")
+    assert not skipped("build/deploy.py")
+
+
+def test_skips_maven_target_and_gradle_build(tmp_path: Path) -> None:
+    repo = tmp_path / "jvm_repo"
+    (repo / "target" / "classes").mkdir(parents=True)
+    (repo / "pom.xml").write_text("<project/>\n", encoding="utf-8")
+    (repo / "sub" / "build").mkdir(parents=True)
+    (repo / "sub" / "build.gradle").write_text("plugins {}\n", encoding="utf-8")
+
+    out = tmp_path / "out"
+    out.mkdir()
+    tool = ToolInfo("gitleaks", Path("/bin/gitleaks"), "8.30.1", False)
+    args = GitleaksAdapter().command(tool, repo, out)
+    text = Path(args[args.index("--config") + 1]).read_text(encoding="utf-8")
+    patterns = [m.group(1) for m in re.finditer(r"'''(.*?)'''", text, re.DOTALL)]
+    root = f"{out}/src/"
+
+    def skipped(rel: str) -> bool:
+        return any(re.search(p, root + rel) for p in patterns)
+
+    assert skipped("target/classes/App.class")
+    assert skipped("sub/build/output.jar")
