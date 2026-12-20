@@ -2,9 +2,9 @@
 
 **Find the security and privacy mistakes in your code before your users do.**
 
-[![CI](https://github.com/sudheerprince/trustbutaudit/actions/workflows/ci.yml/badge.svg)](https://github.com/sudheerprince/trustbutaudit/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/trustbutaudit)](https://pypi.org/project/trustbutaudit/)
+[![CI](https://github.com/sudheerprince/trustbutaudit/actions/workflows/ci.yml/badge.svg)](https://github.com/sudheerprince/trustbutaudit/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/trustbutaudit)](https://pypi.org/project/trustbutaudit/) [![Python versions](https://img.shields.io/pypi/pyversions/trustbutaudit)](https://pypi.org/project/trustbutaudit/) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/sudheerprince/trustbutaudit/blob/main/LICENSE)
 
-**Status: early development (0.1). Core works, more checks coming.** Contributions are welcome: see [good first issues](https://github.com/sudheerprince/trustbutaudit/labels/good%20first%20issue).
+**Status: early development (0.1.x). Core works, more checks coming.** Contributions are welcome: see [good first issues](https://github.com/sudheerprince/trustbutaudit/labels/good%20first%20issue). Questions and ideas go in [Discussions](https://github.com/sudheerprince/trustbutaudit/discussions).
 
 ## The problem
 
@@ -80,7 +80,7 @@ Planned, not built yet:
 
 ## Install
 
-You need Python 3.11 or later, on Linux or macOS.
+You need Python 3.11 or later (tested on 3.11, 3.12 and 3.13), on Linux or macOS.
 
 ```
 pipx install trustbutaudit      # or: pip install trustbutaudit
@@ -165,7 +165,7 @@ Coverage
   Secrets: checked (gitleaks 8.30.1)
   Packages and configuration: checked (trivy 0.77.0)
   Python code: checked (bandit 1.9.4)
-  Privacy and AI: checked (privacy 0.1.0)
+  Privacy and AI: checked (privacy 0.1.2)
   Python checks looked at 8 Python files.
   Vulnerability database is from today.
 
@@ -224,6 +224,8 @@ This tool flags risks for a person to review. **It is not legal advice, and it d
 - [Design](https://github.com/sudheerprince/trustbutaudit/blob/main/docs/design.md), including lessons from earlier projects
 - [Third-party scanners and their licences](https://github.com/sudheerprince/trustbutaudit/blob/main/THIRD_PARTY.md)
 - [Contributing](https://github.com/sudheerprince/trustbutaudit/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/sudheerprince/trustbutaudit/blob/main/CHANGELOG.md)
+- [Discussions](https://github.com/sudheerprince/trustbutaudit/discussions): questions, ideas and what you found
 
 ## How this was built
 
