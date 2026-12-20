@@ -98,13 +98,37 @@ def _last_part(node: ast.expr) -> str | None:
     return None
 
 
+def _is_sqlalchemy_field_marker(node: ast.expr | None) -> bool:
+    """True for a ``Column(...)``/``mapped_column(...)`` call or a ``Mapped[...]`` annotation."""
+    if isinstance(node, ast.Call):
+        return _last_part(node.func) in ("Column", "mapped_column")
+    if isinstance(node, ast.Subscript):
+        return _last_part(node.value) == "Mapped"
+    return False
+
+
 def _is_model(cls: ast.ClassDef) -> bool:
-    if any(_last_part(b) in ("Model", "BaseModel") for b in cls.bases):
+    if any(
+        _last_part(b) in ("Model", "BaseModel", "SQLModel", "DeclarativeBase") for b in cls.bases
+    ):
         return True
     for dec in cls.decorator_list:
         target = dec.func if isinstance(dec, ast.Call) else dec
         if _last_part(target) == "dataclass":
             return True
+    for stmt in cls.body:
+        if isinstance(stmt, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id == "__tablename__" for t in stmt.targets):
+                return True
+            if _is_sqlalchemy_field_marker(stmt.value):
+                return True
+        elif isinstance(stmt, ast.AnnAssign):
+            if isinstance(stmt.target, ast.Name) and stmt.target.id == "__tablename__":
+                return True
+            if _is_sqlalchemy_field_marker(stmt.annotation) or _is_sqlalchemy_field_marker(
+                stmt.value
+            ):
+                return True
     return False
 
 
