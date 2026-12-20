@@ -2,9 +2,10 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor version may change the baseline or config format.
 
-## Unreleased
+## 0.1.2 (2026-12-20)
 
 - The report says when the privacy checks had nothing to follow: no Django, Pydantic or dataclass models were found, or the models found hold no personal data fields.
+- Tested on Python 3.12 as well as 3.11 and 3.13 (thanks @dantebo3010).
 
 ## 0.1.1 (2026-12-20)
 
