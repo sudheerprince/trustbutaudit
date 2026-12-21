@@ -133,6 +133,8 @@ def test_finds_sqlalchemy_and_sqlmodel_fields(tmp_path):
         ("Hero", "email"),
     }
     assert not any(f.field == "__tablename__" for f in idx.fields)
+    # Customer, Patient and Hero; the bare declarative Base is not a model.
+    assert idx.model_classes == 3
 
 
 def test_config_add_and_ignore():

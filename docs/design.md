@@ -215,7 +215,7 @@ Scanners run at the same time. Each shows a progress line and has a time limit (
 
 Most of our checks need to know which values are personal data. The index reads Python files with the standard `ast` module and collects:
 
-1. fields of Django models, Pydantic models and dataclasses whose names match `data/personal_data.yml`
+1. fields of Django models, Pydantic models, dataclasses, SQLAlchemy models and SQLModel models whose names match `data/personal_data.yml`
 2. fields the user lists in the config
 
 **Matching is by whole words.** `phoneNumber` and `phone_number` become `phone`, `number`. `email` matches `customer_email` but not `emailer`. A name with a blocking word, such as `email_template` or `phone_model`, does not match.

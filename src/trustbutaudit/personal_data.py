@@ -50,7 +50,8 @@ class PersonalField:
 class PersonalDataIndex:
     fields: list[PersonalField] = field(default_factory=list)
     not_parsed: list[tuple[str, str]] = field(default_factory=list)
-    # Django, Pydantic and dataclass models seen, with or without personal fields.
+    # Django, Pydantic, dataclass, SQLAlchemy and SQLModel models seen, with or
+    # without personal fields.
     model_classes: int = 0
 
 
@@ -108,9 +109,13 @@ def _is_sqlalchemy_field_marker(node: ast.expr | None) -> bool:
 
 
 def _is_model(cls: ast.ClassDef) -> bool:
-    if any(
-        _last_part(b) in ("Model", "BaseModel", "SQLModel", "DeclarativeBase") for b in cls.bases
-    ):
+    """True for a class that declares model fields.
+
+    A bare SQLAlchemy declarative base (``class Base(DeclarativeBase): pass``) is not
+    counted: it has no table and no fields, and its subclasses are found through
+    ``__tablename__``, ``Column(...)``, ``mapped_column(...)`` or ``Mapped[...]``.
+    """
+    if any(_last_part(b) in ("Model", "BaseModel", "SQLModel") for b in cls.bases):
         return True
     for dec in cls.decorator_list:
         target = dec.func if isinstance(dec, ast.Call) else dec

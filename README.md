@@ -57,7 +57,7 @@ Each case is worked through in [docs/use-cases.md](https://github.com/sudheerpri
 - **Safe by design:** scanners are verified before they run, and reports never show your secrets.
 - **Honest:** it flags points for a person to review. No "compliance score", and it is not legal advice.
 
-Privacy checks currently work on Python apps that describe their data with Django models, Pydantic models or dataclasses. If none are found, the report says so.
+Privacy checks currently work on Python apps that describe their data with Django models, Pydantic models, dataclasses, SQLAlchemy models or SQLModel models. If none are found, the report says so.
 
 ## What it checks today
 

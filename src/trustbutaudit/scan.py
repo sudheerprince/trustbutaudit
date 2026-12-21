@@ -221,9 +221,9 @@ def _model_lines(privacy: Adapter | None) -> list[str]:
     if models == 0:
         return [
             (
-                "No Django, Pydantic or dataclass models found, so the privacy checks "
-                "(PD001, PD002) did not know which fields hold personal data. "
-                "SQLAlchemy models and plain dicts are not read yet."
+                "No Django, Pydantic, dataclass, SQLAlchemy or SQLModel models found, "
+                "so the privacy checks (PD001, PD002) did not know which fields hold "
+                "personal data. Plain dicts are not read yet."
             )
         ]
     if isinstance(models, int) and fields == 0:
