@@ -220,6 +220,7 @@ This tool flags risks for a person to review. **It is not legal advice, and it d
 
 ## Documents
 
+- [Is your AI feature sending customer data to the model?](https://dev.to/sudheerprince/is-your-ai-feature-sending-customer-data-to-the-model-check-it-before-you-ship-5963): an article on why this tool exists, with a worked example (DEV.to)
 - [Use cases](https://github.com/sudheerprince/trustbutaudit/blob/main/docs/use-cases.md)
 - [Design](https://github.com/sudheerprince/trustbutaudit/blob/main/docs/design.md), including lessons from earlier projects
 - [Third-party scanners and their licences](https://github.com/sudheerprince/trustbutaudit/blob/main/THIRD_PARTY.md)
