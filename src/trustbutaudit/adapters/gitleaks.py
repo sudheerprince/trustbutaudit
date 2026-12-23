@@ -78,10 +78,44 @@ SKIPPED_DIRS = (
     ".ruff_cache",
     "node_modules",
     ".git",
+    "dist",
+    ".next",
+    ".gradle",
 )
 
+# Ambiguous build output folders skipped only when a build-tool marker sits beside them.
+CONDITIONAL_BUILD_DIRS: dict[str, tuple[str, ...]] = {
+    "target": ("Cargo.toml", "pom.xml"),
+    "build": (
+        "build.gradle",
+        "build.gradle.kts",
+        "CMakeLists.txt",
+        "pyproject.toml",
+        "setup.py",
+        "package.json",
+    ),
+}
 
-def _config(root: str) -> str:
+
+def _conditional_build_paths(target: Path | None) -> list[str]:
+    """Return relative POSIX paths of marker-confirmed build folders under target."""
+    if target is None or not target.is_dir():
+        return []
+    skip_set = set(SKIPPED_DIRS)
+    found: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(target, followlinks=False):
+        dirnames[:] = [d for d in sorted(dirnames) if d not in skip_set]
+        file_set = set(filenames)
+        parent = Path(dirpath)
+        for dirname, markers in CONDITIONAL_BUILD_DIRS.items():
+            if dirname in dirnames and any(m in file_set for m in markers):
+                rel = (parent / dirname).relative_to(target).as_posix()
+                found.append(rel)
+                dirnames.remove(dirname)
+    return found
+
+
+def _config(root: str, target: Path | None = None) -> str:
     """Default rules plus a path allowlist for generated folders.
 
     Gitleaks matches the allowlist regexes against the whole path it was
@@ -92,14 +126,20 @@ def _config(root: str) -> str:
     names = "|".join(re.escape(n) for n in SKIPPED_DIRS)
     base = re.escape(root)
     q = "'''"
+    lines = [
+        f"  {q}^{base}(.*/)?({names})(/|$){q},",
+        f"  {q}^{base}.*\\.pyc${q},",
+    ]
+    for rel in _conditional_build_paths(target):
+        lines.append(f"  {q}^{base}{re.escape(rel)}(/|$){q},")
+    joined = "\n".join(lines)
     return (
         "[extend]\n"
         "useDefault = true\n\n"
         "[[allowlists]]\n"
         'description = "generated and installed folders"\n'
         "paths = [\n"
-        f"  {q}^{base}(.*/)?({names})(/|$){q},\n"
-        f"  {q}^{base}.*\\.pyc${q},\n"
+        f"{joined}\n"
         "]\n"
     )
 
@@ -115,7 +155,7 @@ class GitleaksAdapter:
 
     def command(self, tool: ToolInfo, target: Path, out_dir: Path) -> list[str]:
         config = out_dir / "gitleaks.toml"
-        config.write_text(_config(str(out_dir / "src") + os.sep), encoding="utf-8")
+        config.write_text(_config(str(out_dir / "src") + os.sep, target), encoding="utf-8")
         ignore = out_dir / "gitleaksignore"
         ignore.write_text("", encoding="utf-8")
         link = out_dir / "src"
