@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "trustbutaudit"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find leaked secrets, vulnerable packages and customer data going into logs or AI prompts, before you ship. One command, one report."
 readme = "README.md"
 requires-python = ">=3.11"
