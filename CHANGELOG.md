@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor version may change the baseline or config format.
 
+## Unreleased
+
+- Privacy checks also learn personal fields from SQLAlchemy models (`__tablename__`, `Column(...)`, `mapped_column(...)`, `Mapped[...]`) and SQLModel table models, not just Django, Pydantic and dataclasses.
+- The note shown when no models are found now names SQLAlchemy and SQLModel too, and a bare SQLAlchemy declarative base is no longer counted as a model class.
+
 ## 0.1.2 (2026-12-20)
 
 - The report says when the privacy checks had nothing to follow: no Django, Pydantic or dataclass models were found, or the models found hold no personal data fields.

@@ -864,7 +864,7 @@ def test_version_flag_prints_the_package_version(capsys: pytest.CaptureFixture[s
     assert capsys.readouterr().out.strip() == f"trustbutaudit {version('trustbutaudit')}"
 
 
-NO_MODELS = "No Django, Pydantic or dataclass models found"
+NO_MODELS = "No Django, Pydantic, dataclass, SQLAlchemy or SQLModel models found"
 NO_FIELDS = "No personal data fields found in"
 
 
@@ -872,7 +872,7 @@ def test_coverage_says_when_no_models_were_found(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("def f(customer):\n    print(customer.email)\n")
     r = run_scan(tmp_path, Config(), opts(tmp_path, only={"privacy"}))
     assert r.errors == []
-    assert any(NO_MODELS in c and "SQLAlchemy" in c for c in r.coverage)
+    assert any(NO_MODELS in c and "Plain dicts are not read yet" in c for c in r.coverage)
     assert not any(NO_FIELDS in c for c in r.coverage)
 
 

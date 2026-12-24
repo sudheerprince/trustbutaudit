@@ -95,6 +95,48 @@ def test_finds_django_pydantic_and_dataclass_fields():
     assert (email.category, email.confidence, email.line) == ("contact", "high", 8)
 
 
+SQLALCHEMY_MODELS = """
+from sqlalchemy import Column, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlmodel import SQLModel
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+    email: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str]
+
+
+class Patient(Base):
+    __tablename__ = "patients"
+    diagnosis = Column(String)
+
+
+class Hero(SQLModel, table=True):
+    email: str
+"""
+
+
+def test_finds_sqlalchemy_and_sqlmodel_fields(tmp_path):
+    """SQLAlchemy and SQLModel classes are recognized as models, not just Django/Pydantic/dataclass."""
+    (tmp_path / "models.py").write_text(SQLALCHEMY_MODELS)
+    idx = build_index(tmp_path, V, {}, set(), [])
+    found = {(f.class_name, f.field) for f in idx.fields}
+    assert found == {
+        ("Customer", "email"),
+        ("Customer", "phone"),
+        ("Patient", "diagnosis"),
+        ("Hero", "email"),
+    }
+    assert not any(f.field == "__tablename__" for f in idx.fields)
+    # Customer, Patient and Hero; the bare declarative Base is not a model.
+    assert idx.model_classes == 3
+
+
 def test_config_add_and_ignore():
     idx = build_index(SAMPLES, V, {"Customer.loyalty_ref": "contact"}, {"Employee.salary"}, [])
     found = {(f.class_name, f.field): f for f in idx.fields}
